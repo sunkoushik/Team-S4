@@ -1,69 +1,25 @@
-import { useEffect, useState } from 'react'
-import { TodoProvider } from './contexts/TodoContext'
-import {TodoForm, TodoItem} from './components/index.js'
+import { useState } from 'react'
+import { TodoRatingApp, NotesOrganizer, ReminderApp } from './components/index.js'
 
 function App() {
-  const [todos, setTodos] = useState([])
-
-  const addTodo = (todo) => {
-    setTodos((prev) => [{id: Date.now(), ...todo}, ...prev] )
-  }
-
-  const updateTodo = (id, todo) => {
-    setTodos((prev) => prev.map((prevTodo) => (prevTodo.id === id ? todo : prevTodo )))
-
-    
-  }
-
-  const removeTodo = (id) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id))
-  }
-
-  const toggleTodo = (id) => {
-    //console.log(id);
-    setTodos((prev) => 
-    prev.map((prevTodo) => 
-      prevTodo.id === id ? { ...prevTodo, 
-        completed: !prevTodo.completed } : prevTodo))
-  }
-
-  useEffect(() => {
-    const todos = JSON.parse(localStorage.getItem("todos"))
-
-    if (todos && todos.length > 0) {
-      setTodos(todos)
-    }
-  }, [])
-
-  useEffect(() => {
-    localStorage.setItem("todos", JSON.stringify(todos))
-  }, [todos])
-  
-
-
+  const [tab, setTab] = useState('todos')
 
   return (
-    <TodoProvider value={{todos, addTodo, updateTodo, removeTodo, toggleTodo}}>
-      <div className="bg-[#172842] min-h-screen py-8">
-                <div className="w-full max-w-2xl mx-auto shadow-md rounded-lg px-4 py-3 text-white">
-                    <h1 className="text-2xl font-bold text-center mb-8 mt-2">Manage Your Todos</h1>
-                    <div className="mb-4">
-                        {/* Todo form goes here */} 
-                        <TodoForm />
-                    </div>
-                    <div className="flex flex-wrap gap-y-3">
-                        {/*Loop and Add TodoItem here */}
-                        {todos.map((todo) => (
-                          <div key={todo.id}
-                          className='w-full'
-                          >
-                            <TodoItem todo={todo} />
-                          </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-    </TodoProvider>
+    <div className="bg-[#0b1220] min-h-screen py-8">
+      <div className="w-full max-w-6xl mx-auto px-4 text-white">
+        <h1 className="text-3xl font-bold text-center mb-6">Student Productivity Dashboard</h1>
+
+        <div className="flex flex-wrap gap-2 justify-center mb-6">
+          <button onClick={() => setTab('todos')} className={`px-4 py-2 rounded-lg border ${tab==='todos' ? 'bg-blue-600 border-blue-500' : 'bg-white/10 border-white/20 hover:bg-white/20'}`}>To-Do + Rating</button>
+          <button onClick={() => setTab('notes')} className={`px-4 py-2 rounded-lg border ${tab==='notes' ? 'bg-blue-600 border-blue-500' : 'bg-white/10 border-white/20 hover:bg-white/20'}`}>Notes Organizer</button>
+          <button onClick={() => setTab('reminders')} className={`px-4 py-2 rounded-lg border ${tab==='reminders' ? 'bg-blue-600 border-blue-500' : 'bg-white/10 border-white/20 hover:bg-white/20'}`}>Reminders</button>
+        </div>
+
+        {tab === 'todos' && <TodoRatingApp />}
+        {tab === 'notes' && <NotesOrganizer />}
+        {tab === 'reminders' && <ReminderApp />}
+      </div>
+    </div>
   )
 }
 
